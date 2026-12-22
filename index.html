@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IIIT Jabalpur Campus Navigator</title>
+    <meta name="description" content="Find the fastest and most convenient route across IIIT Jabalpur campus.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+     
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">
+            <span class="icon">📍</span>
+            <div>
+                <h1>IIIT JABALPUR CAMPUS NAVIGATOR</h1>
+                <p class="subtitle">Find the fastest and most convenient route across campus.</p>
+            </div>
+        </div>
+        
+        <div id="weather-widget" class="weather-widget">
+            <span class="weather-icon">☀️</span>
+            <span id="weather-temp">--°C</span>
+            <span id="weather-desc">Loading...</span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="#map-section" class="active">Map</a>
+            <a href="#locations-section">Locations</a>
+            <a href="#about-section">About</a>
+            <select id="theme-selector" style="margin-left: 1rem; padding: 0.25rem 0.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); font-weight: 500; cursor: pointer; font-family: inherit;">
+                <option value="default">Vibrant Theme</option>
+                <option value="ocean">Ocean Theme</option>
+                <option value="nature">Nature Theme</option>
+                <option value="sunset">Sunset Theme</option>
+                <option value="dark">Dark Theme</option>
+                <option value="monochrome">Monochrome</option>
+            </select>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero / Routing Dashboard -->
+        <section class="hero">
+            <div class="hero-content">
+                <h2>Navigate IIIT Jabalpur with ease.</h2>
+                <p>Find efficient routes between campus buildings, facilities and important locations.</p>
+                
+                <div class="route-planner glass-panel">
+                    <h3>Plan Route</h3>
+                    
+                    <div class="input-group">
+                        <label for="start-location">FROM:</label>
+                        <select id="start-location">
+                            <option value="" disabled selected>Select starting location ▼</option>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+
+                    <div id="destinations-container">
+                        <div class="input-group destination-group">
+                            <label for="end-location-1">TO:</label>
+                            <select class="end-location" id="end-location-1">
+                                <option value="" disabled selected>Select destination ▼</option>
+                                <!-- Populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <button id="add-destination-btn" class="btn btn-secondary">+ Add Destination</button>
+                    
+                    <div class="options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="avoid-congestion">
+                            Avoid Congestion
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="accessible-route">
+                            Accessible Route
+                        </label>
+                    </div>
+
+                    <button id="find-route-btn" class="btn btn-primary">FIND ROUTE</button>
+
+                    <!-- Route Results Container -->
+                    <div id="route-results" class="route-results hidden">
+                        <h4>Recommended Route</h4>
+                        <div id="route-steps" class="route-steps">
+                            <!-- Steps populated by JS -->
+                        </div>
+                        <div class="route-stats">
+                            <div class="stat">
+                                <span class="stat-label">Distance:</span>
+                                <span id="route-distance" class="stat-value">0 m</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Est. Walking Time:</span>
+                                <span id="route-time" class="stat-value">0 min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Map Container -->
+            <div id="map-section" class="map-container">
+                <div id="campus-map"></div>
+            </div>
+        </section>
+
+        <!-- Locations Section -->
+        <section id="locations-section" class="locations-section">
+            <h2 class="section-title">Explore Campus Locations</h2>
+            <div id="locations-grid" class="locations-grid">
+                <!-- Location cards populated by JS -->
+            </div>
+        </section>
+        
+        <!-- Location Detail Modal (Slide-over panel) -->
+        <div id="location-modal" class="modal hidden">
+            <div class="modal-content glass-panel">
+                <span id="close-modal" class="close-btn">&times;</span>
+                <img id="modal-image" src="" alt="Location Image" class="modal-image">
+                <div class="modal-body">
+                    <span id="modal-category" class="category-badge">Category</span>
+                    <h2 id="modal-title">Location Name</h2>
+                    <div class="modal-source-container">
+                        <span class="source-label">📷 Photo Source:</span>
+                        <span id="modal-image-source" class="source-text">Verified Source</span>
+                    </div>
+                    <p id="modal-description">Description goes here...</p>
+                    
+                    <div class="modal-actions">
+                        <button id="modal-navigate-btn" class="btn btn-primary">Navigate Here</button>
+                        <button id="modal-view-map-btn" class="btn btn-secondary">View on Map</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+     
+    <!-- Application Scripts -->
+    <script src="js/data/locations.js"></script>
+    <script src="js/data/graph.js"></script>
+    <script src="js/logic/routing.js"></script>
+    <script src="js/logic/map.js"></script>
+    <script src="js/ui/app.js"></script>
+</body>
+</html>
